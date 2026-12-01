@@ -1,0 +1,9 @@
+path_coverge_ros
+/root/ros_ws/pi_ws_robot/devel/.private/path_coverage/share/roseus/ros/path_coverage/manifest.l /root/ros_ws/pi_ws_robot/devel/share/roseus/ros/path_coverage/manifest.l
+/root/ros_ws/pi_ws_robot/devel/.private/path_coverage/share/path_coverage/cmake/path_coverage-msg-paths.cmake /root/ros_ws/pi_ws_robot/devel/share/path_coverage/cmake/path_coverage-msg-paths.cmake
+/root/ros_ws/pi_ws_robot/devel/.private/path_coverage/share/path_coverage/cmake/path_coverage-msg-extras.cmake /root/ros_ws/pi_ws_robot/devel/share/path_coverage/cmake/path_coverage-msg-extras.cmake
+/root/ros_ws/pi_ws_robot/devel/.private/path_coverage/share/path_coverage/cmake/path_coverageConfig-version.cmake /root/ros_ws/pi_ws_robot/devel/share/path_coverage/cmake/path_coverageConfig-version.cmake
+/root/ros_ws/pi_ws_robot/devel/.private/path_coverage/share/path_coverage/cmake/path_coverageConfig.cmake /root/ros_ws/pi_ws_robot/devel/share/path_coverage/cmake/path_coverageConfig.cmake
+/root/ros_ws/pi_ws_robot/devel/.private/path_coverage/lib/libcoverage_path_planner.so /root/ros_ws/pi_ws_robot/devel/lib/libcoverage_path_planner.so
+/root/ros_ws/pi_ws_robot/devel/.private/path_coverage/lib/pkgconfig/path_coverage.pc /root/ros_ws/pi_ws_robot/devel/lib/pkgconfig/path_coverage.pc
+/root/ros_ws/pi_ws_robot/devel/.private/path_coverage/lib/python3/dist-packages/path_coverage/__init__.py /root/ros_ws/pi_ws_robot/devel/lib/python3/dist-packages/path_coverage/__init__.py
