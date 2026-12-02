@@ -132,6 +132,7 @@ public:
     wfrac_margin_ = param("wfrac_margin", 1.05);
     global_min_margin_ = param("global_min_margin", 1.05);
     auto_localize_ = param("auto_localize", false);
+    reinit_period_s_ = param("reinit_period_s", 35.0);
     enable_track_ = param("enable_track", true);
     track_after_accepts_ = param("track_after_accepts", 3);
     max_consecutive_rejects_ = param("max_consecutive_rejects", 5);
@@ -260,6 +261,19 @@ public:
 
     service_ = pnh_.advertiseService("global_localization", &OflNode::onGlobalSrv, this);
 
+    // auto_localize が false のときだけ、reinit_period_s 秒ごとに GLOBAL からやり直して
+    // /initialpose を出し直す。auto_localize が true なら毎スキャン GLOBAL が走るので不要。
+    // 起動直後の最初のロックも同じ要求で行う (auto_localize false では何も走らないため)。
+    if (!auto_localize_ && reinit_period_s_ > 0.0) {
+      requestGlobal();
+      reinit_timer_ = nh_.createTimer(
+        ros::Duration(reinit_period_s_), [this](const ros::TimerEvent &) {
+          ROS_INFO("periodic re-init: restarting GLOBAL localization (every %.0f s)",
+            reinit_period_s_);
+          requestGlobal();
+        });
+    }
+
     if (publish_initialpose_ && initialpose_repeat_ > 1) {
       // /initialpose を 1 回きり volatile で出すと、購読側 (AMCL など) の
       // activate がこちらの初回ロックより後になった場合に黙って失われる。
@@ -316,9 +330,9 @@ private:
     return v;
   }
 
-  bool onGlobalSrv(std_srvs::Empty::Request &, std_srvs::Empty::Response &)
+  /// 追跡状態を捨てて GLOBAL からやり直す (kidnap 対応)。サービスと定期再初期化で共用。
+  void requestGlobal()
   {
-    // 明示的な要求は追跡状態を捨てて GLOBAL からやり直す (kidnap 対応)
     std::lock_guard<std::mutex> lk(state_mu_);
     has_pose_ = false;
     tracking_ = false;
@@ -326,6 +340,11 @@ private:
     consecutive_rejects_ = 0;
     requested_ = true;
     cv_.notify_one();
+  }
+
+  bool onGlobalSrv(std_srvs::Empty::Request &, std_srvs::Empty::Response &)
+  {
+    requestGlobal();
     return true;
   }
 
@@ -939,6 +958,7 @@ private:
   double wfrac_margin_ = 1.05;
   double global_min_margin_ = 1.05;
   bool auto_localize_ = false;
+  double reinit_period_s_ = 35.0;  ///< auto_localize=false のときの再初期化周期 [s]。0 で無効
   bool enable_track_ = true;
   int track_after_accepts_ = 3;
   int max_consecutive_rejects_ = 5;
@@ -1000,6 +1020,7 @@ private:
   Pose2D seed_pose_, odom_at_seed_;     ///< 最後のシードと、その時点のオドメトリ
   bool had_odom_at_seed_ = false;
   ros::Timer initialpose_timer_;
+  ros::Timer reinit_timer_;
 
   std::thread worker_;
   ros::NodeHandle nh_;

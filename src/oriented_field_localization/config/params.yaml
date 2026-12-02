@@ -131,7 +131,7 @@ auto_localize: false         # true でスキャンごとに GLOBAL を自動実
 publish_initialpose: true    # GLOBAL から初めて採択したときだけ /initialpose
                              # へ流す (AMCL への引き継ぎ)。以降は ~/pose のみ。
                              # 追跡を失って GLOBAL へ戻った後の再取得でも出る
-initialpose_repeat: 5        # /initialpose を 1 秒間隔でこの回数まで出し直す。
+initialpose_repeat: 3        # /initialpose を 1 秒間隔でこの回数まで出し直す。
                              # 1 回きりだと、購読側の activate がこちらの初回
                              # ロックより後になったときに黙って失われる
                              # (実測: AMCL の activate は初回ロックの 6 秒後)。
@@ -170,7 +170,7 @@ initialpose_cov_yaw: 0.07    # 同 [rad^2]
 # それ自体が姿勢の跳びを作り、局所 costmap が odom フレームにある以上は
 # 経路が無効になって follow_path が abort する (実測 2.5 秒の停止)。
 # 誤発火のコストは検出の遅れより高いので、連続回数と最小間隔で鈍らせてある。
-supervise_amcl: false
+supervise_amcl: true
 supervise_max_wfrac: 0.35        # 相手の WFRAC がこれ以下なら健全とみなす
 supervise_wfrac_excess: 0.15     # **自分の WFRAC からの超過分**の下限。
                                  # 実測の分離: 正常 0.00 / 障害物込み 0.50 /
@@ -184,6 +184,12 @@ supervise_after_scans: 10        # 証拠がこの回数連続したら発火す
                                  # (10 Hz なら 1 秒ぶん)
 supervise_min_interval_s: 10.0   # 再シードの最小間隔 [s]。起動時の引き継ぎとも
                                  # 共有するので、撒き直しは連発しない
+# ---- 定期再初期化 ----
+reinit_period_s: 35.0        # auto_localize が false のときだけ有効 [s]。この間隔で GLOBAL を
+                             # やり直して /initialpose を出し直す (30-40 s 想定)。起動直後の
+                             # 最初のロックも兼ねる。0 で無効 (サービス呼び出しのみ)。
+                             # supervise_amcl が true だと、AMCL が既に同じ場所なら
+                             # /initialpose は出さない (撒き直しの跳びを避けるため)
 tf_mode: "none"              # none / map_to_odom / map_to_base
                              # map_to_odom は REP-105 準拠 (use_odometry 必須)
 transform_tolerance: 0.2     # TF を先付けする時間 [s]

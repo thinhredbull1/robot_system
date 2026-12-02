@@ -9,6 +9,7 @@
   <arg name="base_frame" default="base_link"/>
   <arg name="odom_frame" default="odom"/>
   <arg name="omp_num_threads" default="1"/>
+  <arg name="auto_localize" default="false" doc="true: 毎スキャン GLOBAL。false: reinit_period_s ごとに再初期化"/>
   <arg name="params_file" default="$(find oriented_field_localization)/config/params.yaml"/>
 
   <node pkg="oriented_field_localization" type="ofl_node" name="oriented_field_localization" output="screen">
@@ -19,8 +20,8 @@
     <param name="base_frame" value="$(arg base_frame)"/>
     <param name="odom_frame" value="$(arg odom_frame)"/>
     <param name="tf_mode" value="none"/>
-    <param name="supervise_amcl" value="true"/>
-    <param name="auto_localize" value="true"/>
+    <!-- <param name="supervise_amcl" value="true"/>
+    <param name="auto_localize" value="$(arg auto_localize)"/> -->
     <param name="publish_initialpose" value="true"/>
     <remap from="scan" to="$(arg scan_topic)"/>
     <remap from="odom" to="$(arg odom_topic)"/>
